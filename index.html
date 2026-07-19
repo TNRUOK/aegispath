@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AegisPath | Threat Modeling & Attack Path Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved logo-icon"></i>
+                    <div class="logo-glow"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>AEGIS<span>PATH</span></h1>
+                    <p class="subtitle">Threat Modeling & Attack Path Simulator</p>
+                </div>
+            </div>
+
+            <!-- Global Risk Dashboard Metrics -->
+            <div class="header-dashboard">
+                <div class="metric-card score-card">
+                    <div class="score-dial-wrapper">
+                        <svg class="score-dial" viewBox="0 0 36 36">
+                            <path class="dial-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="score-fill" class="dial-fill" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="score-value" id="security-score">100%</div>
+                    </div>
+                    <span class="metric-label">Security Posture</span>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-counter high" title="High severity threats">
+                        <span class="count-value" id="count-high">0</span>
+                        <span class="count-label">HIGH</span>
+                    </div>
+                    <div class="metric-counter medium" title="Medium severity threats">
+                        <span class="count-value" id="count-medium">0</span>
+                        <span class="count-label">MED</span>
+                    </div>
+                    <div class="metric-counter low" title="Low severity threats">
+                        <span class="count-value" id="count-low">0</span>
+                        <span class="count-label">LOW</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Controls -->
+            <div class="header-actions">
+                <button id="btn-load-demo" class="btn btn-secondary">
+                    <i class="fa-solid fa-folder-open"></i> Standard Web App
+                </button>
+                <button id="btn-load-cloud" class="btn btn-secondary">
+                    <i class="fa-solid fa-cloud"></i> Cloud Native App
+                </button>
+                <button id="btn-clear" class="btn btn-danger" title="Clear all components">
+                    <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-body">
+            <!-- LEFT PANEL: Toolbox & Context Controls -->
+            <aside class="panel left-panel">
+                <div class="panel-section">
+                    <h3 class="section-title"><i class="fa-solid fa-boxes-stacked"></i> Node Toolbox</h3>
+                    <p class="section-desc">Click or drag a component onto the workspace canvas.</p>
+                    <div class="toolbox-grid">
+                        <div class="tool-item" data-type="attacker" draggable="true" title="Threat Actor initiating attacks">
+                            <div class="tool-icon attacker-color"><i class="fa-solid fa-user-secret"></i></div>
+                            <span>Attacker</span>
+                        </div>
+                        <div class="tool-item" data-type="user" draggable="true" title="Legitimate End User">
+                            <div class="tool-icon user-color"><i class="fa-solid fa-user"></i></div>
+                            <span>End User</span>
+                        </div>
+                        <div class="tool-item" data-type="frontend" draggable="true" title="Frontend Application (Web/Mobile)">
+                            <div class="tool-icon compute-color"><i class="fa-solid fa-laptop-code"></i></div>
+                            <span>Frontend SPA</span>
+                        </div>
+                        <div class="tool-item" data-type="gateway" draggable="true" title="API Gateway or Reverse Proxy">
+                            <div class="tool-icon gateway-color"><i class="fa-solid fa-route"></i></div>
+                            <span>API Gateway</span>
+                        </div>
+                        <div class="tool-item" data-type="api" draggable="true" title="REST/GraphQL Backend API Server">
+                            <div class="tool-icon compute-color"><i class="fa-solid fa-server"></i></div>
+                            <span>Backend API</span>
+                        </div>
+                        <div class="tool-item" data-type="database" draggable="true" title="Relational or SQL Database">
+                            <div class="tool-icon db-color"><i class="fa-solid fa-database"></i></div>
+                            <span>SQL Database</span>
+                        </div>
+                        <div class="tool-item" data-type="storage" draggable="true" title="Cloud Object Storage (e.g. S3 Bucket)">
+                            <div class="tool-icon storage-color"><i class="fa-solid fa-box-open"></i></div>
+                            <span>Cloud Storage</span>
+                        </div>
+                        <div class="tool-item" data-type="external" draggable="true" title="Third-party service or API">
+                            <div class="tool-icon external-color"><i class="fa-solid fa-puzzle-piece"></i></div>
+                            <span>External API</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section flex-grow">
+                    <h3 class="section-title"><i class="fa-solid fa-sliders"></i> Configuration Panel</h3>
+                    <div id="config-panel-empty" class="config-empty">
+                        <i class="fa-solid fa-arrow-pointer empty-icon animate-float"></i>
+                        <p>Select a node or connection line on the canvas to configure security controls.</p>
+                    </div>
+
+                    <!-- Selected Node Configuration Form -->
+                    <div id="config-panel-node" class="config-form hidden">
+                        <div class="form-header">
+                            <div id="config-node-icon" class="node-type-badge"><i class="fa-solid fa-server"></i></div>
+                            <div class="form-header-text">
+                                <h4 id="config-node-type-label">Backend API</h4>
+                                <input type="text" id="config-node-name" class="input-inline" value="API Service">
+                            </div>
+                        </div>
+
+                        <div class="form-scroll-container">
+                            <!-- Security Controls Toggles -->
+                            <div class="form-group-title">Security Controls</div>
+                            
+                            <label class="toggle-control" id="ctrl-auth-row">
+                                <input type="checkbox" id="config-node-auth">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>Authentication</strong>
+                                    <small>Verify identities (JWT, Session, MFA)</small>
+                                </span>
+                            </label>
+
+                            <label class="toggle-control" id="ctrl-sanitization-row">
+                                <input type="checkbox" id="config-node-sanitization">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>Input Sanitization</strong>
+                                    <small>Defend against SQLi, XSS, Path Traversal</small>
+                                </span>
+                            </label>
+
+                            <label class="toggle-control" id="ctrl-rate-limiting-row">
+                                <input type="checkbox" id="config-node-rate-limiting">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>Rate Limiting</strong>
+                                    <small>Prevent brute-force & denial of service</small>
+                                </span>
+                            </label>
+
+                            <label class="toggle-control" id="ctrl-logging-row">
+                                <input type="checkbox" id="config-node-logging">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>Audit Logging</strong>
+                                    <small>Log system actions for forensics</small>
+                                </span>
+                            </label>
+
+                            <label class="toggle-control" id="ctrl-encryption-row">
+                                <input type="checkbox" id="config-node-encryption">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>Data Encryption</strong>
+                                    <small>Encrypt data at rest (AES-256)</small>
+                                </span>
+                            </label>
+
+                            <label class="toggle-control" id="ctrl-firewall-row">
+                                <input type="checkbox" id="config-node-firewall">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong>WAF / Firewall</strong>
+                                    <small>Filter and inspect network traffic</small>
+                                </span>
+                            </label>
+
+                            <!-- Node State / Vulnerabilities -->
+                            <div class="form-group-title margin-top">Risk Status</div>
+
+                            <label class="toggle-control danger-toggle">
+                                <input type="checkbox" id="config-node-vulnerable">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <strong class="danger-text"><i class="fa-solid fa-triangle-exclamation"></i> Known Vulnerability</strong>
+                                    <small>Component has active CVE exploits</small>
+                                </span>
+                            </label>
+
+                            <div class="delete-node-section">
+                                <button id="btn-delete-node" class="btn btn-danger-outline btn-full">
+                                    <i class="fa-solid fa-trash-can"></i> Delete Component
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Connection Configuration Form -->
+                    <div id="config-panel-edge" class="config-form hidden">
+                        <div class="form-header">
+                            <div class="node-type-badge edge-badge"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                            <div class="form-header-text">
+                                <h4>Data Flow</h4>
+                                <span id="config-edge-nodes" class="subtext">Node A to Node B</span>
+                            </div>
+                        </div>
+
+                        <div class="form-scroll-container">
+                            <div class="form-group">
+                                <label for="config-edge-protocol" class="field-label">Protocol</label>
+                                <select id="config-edge-protocol" class="form-select">
+                                    <option value="HTTP">HTTP (Unencrypted)</option>
+                                    <option value="HTTPS">HTTPS (TLS Encrypted)</option>
+                                    <option value="TCP">TCP / Raw Socket</option>
+                                    <option value="SQL">Database Protocol</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="config-edge-auth" class="field-label">Flow Authentication</label>
+                                <select id="config-edge-auth" class="form-select">
+                                    <option value="None">None (Unauthenticated)</option>
+                                    <option value="API_Key">API Key in Header</option>
+                                    <option value="JWT">JWT Token verification</option>
+                                </select>
+                            </div>
+
+                            <div class="delete-node-section">
+                                <button id="btn-delete-edge" class="btn btn-danger-outline btn-full">
+                                    <i class="fa-solid fa-trash-can"></i> Delete Connection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER PANEL: SVG Workspace Canvas -->
+            <section class="workspace-area">
+                <!-- Canvas Toolbar -->
+                <div class="canvas-toolbar">
+                    <span class="canvas-tip"><i class="fa-solid fa-circle-info"></i> Drag node from left. Drag from port handles (circle) to connect. Click node/line to edit.</span>
+                    <div class="zoom-controls">
+                        <button id="btn-zoom-in" class="btn-zoom" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+                        <button id="btn-zoom-reset" class="btn-zoom" title="Reset Zoom">100%</button>
+                        <button id="btn-zoom-out" class="btn-zoom" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+                    </div>
+                </div>
+
+                <!-- Canvas Workspace Container -->
+                <div class="canvas-container" id="canvas-container">
+                    <svg id="workspace" width="2000" height="1500">
+                        <defs>
+                            <!-- Grid Pattern Background -->
+                            <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1" />
+                                <circle cx="40" cy="40" r="1.5" fill="rgba(255, 255, 255, 0.08)" />
+                            </pattern>
+                            
+                            <!-- Arrow Marker for Connections -->
+                            <marker id="arrow" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(255, 255, 255, 0.4)" />
+                            </marker>
+                            
+                            <!-- Glowing Red Arrow Marker for Attacking -->
+                            <marker id="arrow-attack" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff4d4d" />
+                            </marker>
+
+                            <!-- Node Shadows -->
+                            <filter id="node-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+                            </filter>
+                            <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+
+                        <!-- Background -->
+                        <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                        
+                        <!-- Groups for rendering elements: edges first, then nodes, then overlays -->
+                        <g id="edges-group"></g>
+                        <g id="nodes-group"></g>
+                        
+                        <!-- Temporary link line during drawing -->
+                        <line id="temp-line" class="temp-link hidden" x1="0" y1="0" x2="0" y2="0" />
+                    </svg>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: STRIDE Threats & Attack Path Simulator -->
+            <aside class="panel right-panel">
+                <!-- Panel Tabs -->
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="threats">
+                        <i class="fa-solid fa-triangle-exclamation"></i> STRIDE Threats (<span id="threat-count">0</span>)
+                    </button>
+                    <button class="tab-btn" data-tab="simulator">
+                        <i class="fa-solid fa-gamepad"></i> Attack Simulator
+                    </button>
+                </div>
+
+                <div class="tab-content-container">
+                    <!-- TAB 1: STRIDE THREATS -->
+                    <div id="tab-threats" class="tab-content active">
+                        <div class="threats-header-summary">
+                            <span class="threats-headline">Auto-Generated System Threats</span>
+                            <p class="subtext">Evaluated dynamically using data flow rules.</p>
+                        </div>
+                        
+                        <!-- Threats List -->
+                        <div class="threats-list" id="threats-list">
+                            <!-- Populated by JavaScript -->
+                            <div class="threat-empty-state">
+                                <i class="fa-solid fa-circle-check safe-icon"></i>
+                                <h4>No Threats Found</h4>
+                                <p>Add components and draw connections to begin analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ATTACK SIMULATOR -->
+                    <div id="tab-simulator" class="tab-content">
+                        <div class="simulator-setup-box">
+                            <h4 class="setup-title"><i class="fa-solid fa-shield-virus"></i> Launch Simulation</h4>
+                            <p class="subtext">Trace and simulate how an attacker could breach system resources.</p>
+
+                            <div class="form-group margin-top-sm">
+                                <label for="sim-source" class="field-label">Attacker Source</label>
+                                <select id="sim-source" class="form-select">
+                                    <option value="">-- Select Attacker Node --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sim-target" class="field-label">Crown Jewel (Target)</label>
+                                <select id="sim-target" class="form-select">
+                                    <option value="">-- Select Target Database/Storage --</option>
+                                </select>
+                            </div>
+
+                            <div class="sim-probability-display hidden" id="sim-probability-display">
+                                <div class="prob-header">
+                                    <span>Breach Compromise Probability</span>
+                                    <strong id="sim-prob-percentage">0%</strong>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="sim-prob-fill" style="width: 0%"></div>
+                                </div>
+                                <span class="risk-badge" id="sim-risk-badge">SAFE</span>
+                            </div>
+
+                            <button id="btn-run-sim" class="btn btn-primary btn-full margin-top" disabled>
+                                <i class="fa-solid fa-play"></i> Start Hacking Simulation
+                            </button>
+                        </div>
+
+                        <!-- HACKER CONSOLE LOGS -->
+                        <div class="terminal-container">
+                            <div class="terminal-header">
+                                <div class="terminal-dots">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <span class="terminal-title">hacker@aegispath:~# tail -f exploit.log</span>
+                                <button id="btn-clear-terminal" class="btn-clear-term" title="Clear logs"><i class="fa-solid fa-ban"></i></button>
+                            </div>
+                            <div class="terminal-body" id="terminal">
+                                <div class="term-line prompt">System idle. Select Attacker source and Target, then press Start.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- JS Source Files -->
+    <script src="threatEngine.js"></script>
+    <script src="simulator.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
